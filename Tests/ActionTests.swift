@@ -136,6 +136,34 @@ import SpriteKit
 		assertColor(shape.strokeColor, equals: to)
 	}
 	
+	func testColorizeSystemColor() throws {
+		// The components were read with getRed, which raises an exception on macOS
+		// for catalog colors and returns nothing on iOS for colors in other color spaces.
+		let runner = try XCTUnwrap(SceneRunner())
+		let shape = SKShapeNode(rectOf: CGSize(width: 10, height: 10))
+		runner.scene.addChild(shape)
+		#if os(macOS)
+		let from = SKColor.labelColor
+		#else
+		let from = SKColor.label
+		#endif
+		let to = SKColor(white: 0.5, alpha: 1)
+		shape.run(.colorizeShape(from: from, to: to, duration: 0.5))
+		runner.advance(by: 0.75)
+		assertColor(shape.fillColor, equals: SKColor(red: 0.5, green: 0.5, blue: 0.5, alpha: 1))
+	}
+	
+	func testColorizeWithZeroDuration() throws {
+		// A zero duration used to produce a NaN fraction.
+		let runner = try XCTUnwrap(SceneRunner())
+		let label = SKLabelNode(text: "Text")
+		runner.scene.addChild(label)
+		let to = SKColor(red: 0, green: 0, blue: 1, alpha: 1)
+		label.run(.colorizeLabel(from: SKColor(red: 1, green: 0, blue: 0, alpha: 1), to: to, duration: 0))
+		runner.advance(by: 0.1)
+		assertColor(try XCTUnwrap(label.fontColor), equals: to)
+	}
+	
 	func testColorizeLabel() throws {
 		let runner = try XCTUnwrap(SceneRunner())
 		let label = SKLabelNode(text: "Text")

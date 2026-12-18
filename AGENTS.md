@@ -28,6 +28,7 @@ Sources/
     Node/               SKNode helpers
     Range/              SKRange.zero
     Texture/, TextureAtlas/   SKTexture / SKTextureAtlas helpers, String.texture / .textureAtlas
+  Color/                internal RGBAColor (sRGB components of any SKColor, interpolation)
   Functions/            internal lerp(from:to:fraction:)
 Tests/                  XCTest target; SceneRunner runs actions without a view through SKRenderer
 ```
@@ -54,6 +55,8 @@ when its speed changes.
 - One feature per file, named `<ExtendedType>+<Feature>.swift`, placed in a folder named after the type.
 - Files import `SpriteKit` (and `ZenSwift` when needed); use `SKColor`, not `UIColor` / `NSColor`,
   so the code compiles on every platform.
+- Read color components with `RGBAColor`, never with `getRed`: it raises an exception on macOS
+  for catalog colors and fails on iOS for colors outside the RGB color spaces.
 
 ### Code style
 - Indent with **tabs**.

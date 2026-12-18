@@ -4,7 +4,8 @@ public extension SKAction {
 	
 	/// Returns an action that changes both the fill and the stroke colors of a shape node.
 	///
-	/// The colors are interpolated linearly in the RGBA color space.
+	/// The colors are converted to the sRGB color space and interpolated linearly, so any color is supported,
+	/// including grayscale, catalog and dynamic colors.
 	///
 	/// ```swift
 	/// shape.run(.colorizeShape(from: .red, to: .blue, duration: 0.3))
@@ -20,11 +21,8 @@ public extension SKAction {
 		to: SKColor,
 		duration: TimeInterval
 	) -> SKAction {
-		var (fr, fg, fb, fa) = (CGFloat(0), CGFloat(0), CGFloat(0), CGFloat(0))
-		var (tr, tg, tb, ta) = (CGFloat(0), CGFloat(0), CGFloat(0), CGFloat(0))
-		
-		from.getRed(&fr, green: &fg, blue: &fb, alpha: &fa)
-		to.getRed(&tr, green: &tg, blue: &tb, alpha: &ta)
+		let fromColor = RGBAColor(from)
+		let toColor = RGBAColor(to)
 		
 		return .customMainActorAction(
 			withDuration: duration
@@ -32,13 +30,11 @@ public extension SKAction {
 			guard let shapeNode = node as? SKShapeNode else {
 				return
 			}
-			let fraction: CGFloat = elapsedTime / CGFloat(duration)
-			let currentColor = SKColor(
-				red: lerp(from: fr, to: tr, fraction: fraction),
-				green: lerp(from: fg, to: tg, fraction: fraction),
-				blue: lerp(from: fb, to: tb, fraction: fraction),
-				alpha: lerp(from: fa, to: ta, fraction: fraction)
-			)
+			let fraction: CGFloat = duration > 0 ? min(elapsedTime / CGFloat(duration), 1) : 1
+			let currentColor = fromColor.interpolated(
+				to: toColor,
+				fraction: fraction
+			).color
 			shapeNode.fillColor = currentColor
 			shapeNode.strokeColor = currentColor
 		}
@@ -46,7 +42,7 @@ public extension SKAction {
 	
 	/// Returns an action that changes the text color of a label node.
 	///
-	/// The colors are interpolated linearly in the RGBA color space. If the label has an attributed text,
+	/// The colors are converted to the sRGB color space and interpolated linearly. If the label has an attributed text,
 	/// the foreground color of the whole text is changed, otherwise the font color.
 	///
 	/// - Parameters:
@@ -59,11 +55,8 @@ public extension SKAction {
 		to: SKColor,
 		duration: TimeInterval
 	) -> SKAction {
-		var (fr, fg, fb, fa) = (CGFloat(0), CGFloat(0), CGFloat(0), CGFloat(0))
-		var (tr, tg, tb, ta) = (CGFloat(0), CGFloat(0), CGFloat(0), CGFloat(0))
-		
-		from.getRed(&fr, green: &fg, blue: &fb, alpha: &fa)
-		to.getRed(&tr, green: &tg, blue: &tb, alpha: &ta)
+		let fromColor = RGBAColor(from)
+		let toColor = RGBAColor(to)
 		
 		return .customMainActorAction(
 			withDuration: duration
@@ -71,13 +64,11 @@ public extension SKAction {
 			guard let labelNode = node as? SKLabelNode else {
 				return
 			}
-			let fraction: CGFloat = elapsedTime / CGFloat(duration)
-			let currentColor = SKColor(
-				red: lerp(from: fr, to: tr, fraction: fraction),
-				green: lerp(from: fg, to: tg, fraction: fraction),
-				blue: lerp(from: fb, to: tb, fraction: fraction),
-				alpha: lerp(from: fa, to: ta, fraction: fraction)
-			)
+			let fraction: CGFloat = duration > 0 ? min(elapsedTime / CGFloat(duration), 1) : 1
+			let currentColor = fromColor.interpolated(
+				to: toColor,
+				fraction: fraction
+			).color
 			
 			if let attributedText = labelNode.attributedText {
 				let mutableAttributedText = NSMutableAttributedString(
