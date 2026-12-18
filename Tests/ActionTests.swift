@@ -29,6 +29,36 @@ import SpriteKit
 		XCTAssertEqual(node.yScale, 2, accuracy: 1e-5)
 	}
 	
+	func testBounceActionRunsOnSeveralNodes() throws {
+		// The initial value used to be captured on the first run, so the other nodes
+		// were moved to the final position of the first one.
+		let runner = try XCTUnwrap(SceneRunner())
+		let first = SKNode()
+		let second = SKNode()
+		second.position = CGPoint(x: 100, y: 100)
+		runner.scene.addChildren([first, second])
+		let action = SKAction.move(by: CGVector(dx: 10, dy: 0), duration: 0.5, springDamping: 0.5, initialSpringVelocity: 0)
+		first.run(action)
+		second.run(action)
+		runner.advance(by: 0.75)
+		XCTAssertEqual(first.position, CGPoint(x: 10, y: 0))
+		XCTAssertEqual(second.position, CGPoint(x: 110, y: 100))
+	}
+	
+	func testBounceActionRunsRepeatedly() throws {
+		// A repeated or rerun action used to start from the initial value of its first run.
+		let runner = try XCTUnwrap(SceneRunner())
+		let node = SKNode()
+		runner.scene.addChild(node)
+		let action = SKAction.moveBy(x: 10, y: 0, duration: 0.5, springDamping: 1, initialSpringVelocity: 0)
+		node.run(.repeat(action, count: 3))
+		runner.advance(by: 1.75)
+		XCTAssertEqual(node.position.x, 30, accuracy: 1e-3)
+		node.run(action)
+		runner.advance(by: 0.75)
+		XCTAssertEqual(node.position.x, 40, accuracy: 1e-3)
+	}
+	
 	func testBounceSpeedReachesFinalValue() throws {
 		let runner = try XCTUnwrap(SceneRunner())
 		let node = SKNode()

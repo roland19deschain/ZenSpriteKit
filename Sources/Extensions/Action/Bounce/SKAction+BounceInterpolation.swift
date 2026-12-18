@@ -4,7 +4,8 @@ extension SKAction {
 	
 	/// Returns an action that animates the property of a node with a damped spring.
 	///
-	/// The initial value is read when the action starts. The property is changed by `by`
+	/// The initial value is read from the node when the action starts on it, separately for every run,
+	/// so the action can be run repeatedly and on several nodes at once. The property is changed by `by`
 	/// or, if it is `nil`, to `to`.
 	///
 	/// - Parameters:
@@ -26,14 +27,22 @@ extension SKAction {
 		guard by != nil || to != nil else {
 			return .empty
 		}
-		var curve: SpringCurve?
+		var runs: SpringAnimationRuns?
 		
 		return .customMainActorAction(
 			withDuration: duration
 		) { node, elapsedTime in
-			if curve == nil, let initialValue = property.value(node) {
+			let storage = runs ?? SpringAnimationRuns(duration: duration)
+			runs = storage
+			let curve = storage.curve(
+				for: node,
+				at: elapsedTime
+			) {
+				guard let initialValue = property.value(node) else {
+					return nil
+				}
 				let finalValue: CGFloat = by.map { initialValue + $0 } ?? to ?? initialValue
-				curve = SpringCurve(
+				return SpringCurve(
 					initialValue: initialValue,
 					finalValue: finalValue,
 					duration: duration,
