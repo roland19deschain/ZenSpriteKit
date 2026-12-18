@@ -64,6 +64,28 @@ import SpriteKit
 		assertColor(emitter.particleColor, equals: red)
 	}
 	
+	func testDurationOfEmitterWithoutParticles() throws {
+		// A zero birth rate used to produce a NaN or infinite duration, so a placed splash was never removed.
+		let emitter = SKEmitterNode()
+		emitter.particleLifetime = 1
+		emitter.particleBirthRate = 0
+		XCTAssertEqual(emitter.duration, 0)
+		emitter.numParticlesToEmit = 5
+		XCTAssertEqual(emitter.duration, 0)
+		let runner = try XCTUnwrap(SceneRunner())
+		runner.scene.place(splash: emitter)
+		runner.advance(by: 0.1)
+		XCTAssertNil(emitter.parent)
+	}
+	
+	func testDurationOfEndlessEmitter() {
+		let emitter = SKEmitterNode()
+		emitter.particleLifetime = 2
+		emitter.particleBirthRate = 10
+		emitter.numParticlesToEmit = 0
+		XCTAssertEqual(emitter.duration, 2)
+	}
+	
 	func testPlaceSplashRemovesEmitter() throws {
 		let runner = try XCTUnwrap(SceneRunner())
 		let emitter = SKEmitterNode()
