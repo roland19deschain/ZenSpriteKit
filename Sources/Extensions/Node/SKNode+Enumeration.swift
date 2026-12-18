@@ -2,31 +2,26 @@ import SpriteKit
 
 public extension SKNode {
 	
-	/**
-	 Apply closure to every node in the receiver children tree
-	 (If the enumeration will be not interrupted earlier by setting of the boolean flag _stop_ to *true*).
-	 - parameter closure: The block for applying to child nodes.
-	 */
+	/// Calls the closure for every descendant of the receiver, depth-first.
+	///
+	/// Every child is visited before its own children. Set the `stop` flag to `true`
+	/// to stop the enumeration.
+	///
+	/// ```swift
+	/// scene.recursivelyEnumerateChildren { node, stop in
+	/// 	if node.name == "player" {
+	/// 		stop.pointee = true
+	/// 	}
+	/// }
+	/// ```
+	///
+	/// - Parameter closure: The closure called with a descendant and the flag that stops the enumeration.
 	func recursivelyEnumerateChildren(
 		using closure: (SKNode, UnsafeMutablePointer<ObjCBool>) -> Void
 	) {
-		let capacity: Int = MemoryLayout<ObjCBool>.size
-		let stop: UnsafeMutablePointer<ObjCBool> = .allocate(capacity: capacity)
-		stop.initialize(to: ObjCBool(false))
-		
-		defer {
-			stop.deinitialize(count: capacity)
-			stop.deallocate()
-		}
-		
-		for child in children {
-			guard !stop.pointee.boolValue else {
-				break
-			}
-			
-			closure(child, stop)
-			
-			child.recursivelyEnumerateChildren(
+		var stop: ObjCBool = false
+		withUnsafeMutablePointer(to: &stop) { stop in
+			recursivelyEnumerateChildren(
 				using: closure,
 				stop: stop
 			)
@@ -35,8 +30,11 @@ public extension SKNode {
 	
 }
 
+// MARK: - Enumeration
+
 private extension SKNode {
 	
+	/// Calls the closure for the children of the receiver and their descendants until `stop` is set.
 	func recursivelyEnumerateChildren(
 		using closure: (SKNode, UnsafeMutablePointer<ObjCBool>) -> Void,
 		stop: UnsafeMutablePointer<ObjCBool>

@@ -2,7 +2,17 @@ import SpriteKit
 
 public extension SKNode {
 	
-	/// Run action only if there is no active action for the same key.
+	/// Runs the action with the given key, unless the node is already running an action with this key.
+	///
+	/// Unlike `run(_:withKey:)`, the method does not replace the running action.
+	///
+	/// ```swift
+	/// node.tryRun(.scale(to: 1.2, duration: 0.2).pulse, withKey: "pulse")
+	/// ```
+	///
+	/// - Parameters:
+	///   - anAction: The action to run.
+	///   - key: The key of the action.
 	func tryRun(
 		_ anAction: SKAction,
 		withKey key: String

@@ -2,15 +2,14 @@ import SpriteKit
 
 public extension SKNode {
 	
-	/// Returns an empty node.
+	/// A new empty node.
 	static var empty: SKNode {
 		SKNode()
 	}
 	
-	/**
-	 Appends an array of nodes to the end of the receiver’s list of child nodes.
-	 - parameter nodes: A nodes to add to the receiver.
-	 */
+	/// Adds the nodes to the end of the list of the children of the receiver.
+	///
+	/// - Parameter nodes: The nodes to add. They must not have a parent.
 	func addChildren(_ nodes: [SKNode]) {
 		nodes.forEach {
 			addChild($0)

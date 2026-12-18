@@ -2,8 +2,21 @@ import SpriteKit
 
 extension SKAction {
 	
-	static func animate<T>(
-		keyPath: ReferenceWritableKeyPath<T, CGFloat>,
+	/// Returns an action that animates the property of a node with a damped spring.
+	///
+	/// The initial value is read when the action starts. The property is changed by `by`
+	/// or, if it is `nil`, to `to`.
+	///
+	/// - Parameters:
+	///   - property: The property to animate.
+	///   - by: The amount to change the property by.
+	///   - to: The value to change the property to, used when `by` is `nil`.
+	///   - duration: The duration of the animation, in seconds.
+	///   - springDamping: The damping ratio of the spring.
+	///   - initialSpringVelocity: The initial velocity of the spring relative to the animated distance.
+	/// - Returns: The animation action, or an empty action if both `by` and `to` are `nil`.
+	static func animate(
+		_ property: SpringAnimatedProperty,
 		by: CGFloat?,
 		to: CGFloat?,
 		duration: TimeInterval,
@@ -13,88 +26,25 @@ extension SKAction {
 		guard by != nil || to != nil else {
 			return .empty
 		}
+		var curve: SpringCurve?
 		
-		let damping = validate(
-			damping: springDamping
-		)
-		
-		var initialValue: CGFloat?
-		var naturalFrequency: CGFloat = 0
-		var dampedFrequency: CGFloat = 0
-		var dampingRatio: CGFloat = 0
-		var finalValue: CGFloat = 0
-		var fullDistance: CGFloat = 0
-		
-		return .customAction(
+		return .customMainActorAction(
 			withDuration: duration
 		) { node, elapsedTime in
-			guard let propertyToAnimation = node as? T else {
+			if curve == nil, let initialValue = property.value(node) {
+				let finalValue: CGFloat = by.map { initialValue + $0 } ?? to ?? initialValue
+				curve = SpringCurve(
+					initialValue: initialValue,
+					finalValue: finalValue,
+					duration: duration,
+					springDamping: springDamping,
+					initialSpringVelocity: initialSpringVelocity
+				)
+			}
+			guard let curve else {
 				return
 			}
-			
-			if initialValue == nil {
-				initialValue = propertyToAnimation[keyPath: keyPath]
-				
-				guard let initialValue = initialValue else {
-					return
-				}
-				if let by = by {
-					fullDistance = by
-					finalValue = initialValue + by
-				} else if let to = to {
-					fullDistance = to - initialValue
-					finalValue = to
-				}
-				
-				var balancer: CGFloat = .leastNonzeroMagnitude
-				if damping == 1 {
-					balancer = 10
-				} else {
-					balancer = 8 / damping
-				}
-				
-				naturalFrequency = balancer / CGFloat(duration)
-				dampedFrequency = naturalFrequency * sqrt(1 - pow(damping, 2))
-				
-				if damping == 1 {
-					dampingRatio = (naturalFrequency - initialSpringVelocity) * fullDistance
-				} else {
-					let multiplier = damping * naturalFrequency - initialSpringVelocity
-					dampingRatio = multiplier * fullDistance / dampedFrequency
-				}
-			}
-			
-			if elapsedTime < CGFloat(duration) {
-				if damping == 1 {
-					let dampingExp = exp(-damping * naturalFrequency * elapsedTime)
-					let multiplier = fullDistance + dampingRatio * elapsedTime
-					propertyToAnimation[keyPath: keyPath] = finalValue - dampingExp * multiplier
-				} else {
-					let dampingExp = exp(-damping * naturalFrequency * elapsedTime)
-					let a = fullDistance * cos(dampedFrequency * elapsedTime)
-					let b = dampingRatio * sin(dampedFrequency * elapsedTime)
-					propertyToAnimation[keyPath: keyPath] = finalValue - dampingExp * (a + b)
-				}
-			} else {
-				propertyToAnimation[keyPath: keyPath] = finalValue
-			}
-		}
-	}
-	
-}
-
-// MARK: - Validate Damping
-
-private extension SKAction {
-	
-	static func validate(damping: CGFloat) -> CGFloat {
-		switch damping {
-		case .ulpOfOne...1:
-			return damping
-		case ...0:
-			return .ulpOfOne
-		default:
-			return 1
+			property.setValue(node, curve.value(at: elapsedTime))
 		}
 	}
 	

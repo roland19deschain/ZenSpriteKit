@@ -2,7 +2,7 @@ import SpriteKit
 
 public extension SKTextureAtlas {
 	
-	/// Returns textures stored in the atlas.
+	/// The textures of the atlas, in the order of `textureNames`.
 	var textures: [SKTexture] {
 		textureNames.map {
 			textureNamed($0)

@@ -2,13 +2,14 @@ import SpriteKit
 
 public extension SKEmitterNode {
 	
-	/// Returns the maximum possible lifetime of a particle
-	/// (considering range of allowed random values for a particle’s lifetime).
+	/// The maximum lifetime of a particle, in seconds, taking the random range of the lifetime into account.
 	var lifeTime: CGFloat {
 		particleLifetime + particleLifetimeRange / 2
 	}
 	
-	/// Returns the time required to emit all particles (if the emitter is not endless).
+	/// The time it takes the emitter to emit all particles and for the last particle to disappear, in seconds.
+	///
+	/// The value is meaningful only for an emitter with a limited number of particles to emit.
 	var duration: TimeInterval {
 		TimeInterval(
 			CGFloat(numParticlesToEmit) / particleBirthRate + lifeTime

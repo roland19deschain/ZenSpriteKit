@@ -3,8 +3,10 @@ import ZenSwift
 
 public extension SKTexture {
 	
-	/// Returns a name of texture, if it possible.
-	var name: String?  {
+	/// The name of the image the texture was created from, or `nil` if it cannot be determined.
+	///
+	/// - Warning: The name is parsed from the `description` of the texture, whose format is not documented.
+	var name: String? {
 		guard let substring = description.split(separator: "'")[safe: 1] else {
 			return nil
 		}

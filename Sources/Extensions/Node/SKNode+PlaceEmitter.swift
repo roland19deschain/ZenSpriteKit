@@ -2,12 +2,18 @@ import SpriteKit
 
 public extension SKNode {
 	
-	/**
-	 Places a non-endless emitter on receiver and run an action that will remove it after the end of its action.
-	 Also resets emitters simulation.
-	 - parameter splash: A non-endless emitter to be placed on receiver.
-	 - parameter target: The target node that renders the *splash*’s particles.
-	 */
+	/// Adds the emitter to the receiver and removes it when all its particles disappear.
+	///
+	/// The simulation of the emitter is reset before it is added. The method does nothing
+	/// if the emitter already has a parent.
+	///
+	/// ```swift
+	/// node.place(splash: explosion, target: scene)
+	/// ```
+	///
+	/// - Parameters:
+	///   - emitterNode: An emitter with a limited number of particles to emit.
+	///   - target: The node that renders the particles, or `nil` to keep the current target of the emitter.
 	func place(
 		splash emitterNode: SKEmitterNode,
 		target: SKNode? = nil

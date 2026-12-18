@@ -2,12 +2,19 @@ import SpriteKit
 
 public extension SKAction {
 	
-	/**
-	 Creates an action that colorize instance of SKShapeNode (both stroke and fill colors).
-	 - parameter from: The starting color for the shape node.
-	 - parameter to: The new color for the shape node.
-	 - parameter duration: The duration of the action, in seconds.
-	 */
+	/// Returns an action that changes both the fill and the stroke colors of a shape node.
+	///
+	/// The colors are interpolated linearly in the RGBA color space.
+	///
+	/// ```swift
+	/// shape.run(.colorizeShape(from: .red, to: .blue, duration: 0.3))
+	/// ```
+	///
+	/// - Parameters:
+	///   - from: The color at the start of the action.
+	///   - to: The color at the end of the action.
+	///   - duration: The duration of the action, in seconds.
+	/// - Returns: An action to run on an `SKShapeNode`.
 	static func colorizeShape(
 		from: SKColor,
 		to: SKColor,
@@ -19,13 +26,13 @@ public extension SKAction {
 		from.getRed(&fr, green: &fg, blue: &fb, alpha: &fa)
 		to.getRed(&tr, green: &tg, blue: &tb, alpha: &ta)
 		
-		return .customAction(
+		return .customMainActorAction(
 			withDuration: duration
 		) { node, elapsedTime in
 			guard let shapeNode = node as? SKShapeNode else {
 				return
 			}
-			let fraction = CGFloat(elapsedTime / CGFloat(duration))
+			let fraction: CGFloat = elapsedTime / CGFloat(duration)
 			let currentColor = SKColor(
 				red: lerp(from: fr, to: tr, fraction: fraction),
 				green: lerp(from: fg, to: tg, fraction: fraction),
@@ -37,12 +44,16 @@ public extension SKAction {
 		}
 	}
 	
-	/**
-	 Creates an action that colorize instance of SKLabelNode.
-	 - parameter from: The starting color for the label node.
-	 - parameter to: The new color for the label node.
-	 - parameter duration: The duration of the action, in seconds.
-	 */
+	/// Returns an action that changes the text color of a label node.
+	///
+	/// The colors are interpolated linearly in the RGBA color space. If the label has an attributed text,
+	/// the foreground color of the whole text is changed, otherwise the font color.
+	///
+	/// - Parameters:
+	///   - from: The color at the start of the action.
+	///   - to: The color at the end of the action.
+	///   - duration: The duration of the action, in seconds.
+	/// - Returns: An action to run on an `SKLabelNode`.
 	static func colorizeLabel(
 		from: SKColor,
 		to: SKColor,
@@ -54,13 +65,13 @@ public extension SKAction {
 		from.getRed(&fr, green: &fg, blue: &fb, alpha: &fa)
 		to.getRed(&tr, green: &tg, blue: &tb, alpha: &ta)
 		
-		return .customAction(
+		return .customMainActorAction(
 			withDuration: duration
 		) { node, elapsedTime in
 			guard let labelNode = node as? SKLabelNode else {
 				return
 			}
-			let fraction = CGFloat(elapsedTime / CGFloat(duration))
+			let fraction: CGFloat = elapsedTime / CGFloat(duration)
 			let currentColor = SKColor(
 				red: lerp(from: fr, to: tr, fraction: fraction),
 				green: lerp(from: fg, to: tg, fraction: fraction),

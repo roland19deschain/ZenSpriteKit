@@ -1,12 +1,16 @@
 import CoreGraphics
 
-/**
- Calculates the linear interpolation between a minimum and a maximum value.
- - parameter fraction: The input value. Typically in the range `from...to`
- - parameter from: The minimum value.
- - parameter to: The maximum value.
- - returns: The weighting of *fraction* between *from* and *to*. Typically in the range `0...1`.
- */
+/// Returns the value between two values at the given fraction.
+///
+/// ```swift
+/// lerp(from: 10, to: 20, fraction: 0.25) // 12.5
+/// ```
+///
+/// - Parameters:
+///   - from: The value at the fraction of `0`.
+///   - to: The value at the fraction of `1`.
+///   - fraction: The position between the values, typically in the `0...1` range.
+/// - Returns: The interpolated value.
 func lerp(
 	from: CGFloat,
 	to: CGFloat,

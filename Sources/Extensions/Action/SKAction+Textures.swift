@@ -2,19 +2,18 @@ import SpriteKit
 
 public extension SKAction {
 	
-	/**
-	 Creates an action that infinite animates changes to a sprite’s texture, possibly resizing the sprite.
-	 - parameter textures: An array of textures to use when animating a spriteю
-	 - parameter timePerFrame: The amount of time that each texture is displayed.
-	 - parameter resize: If true, the sprite is resized to match each new texture.
-	 If false, the size of the sprite remains at a constant size
-	 - parameter restore:
-	 - If true when the action completes, the sprite’s texture is restored
-	 to the texture it had before the action completed
-	 (If the resize parameter is true, the sprite is resized to match the size of the original texture).
-	 - If false, when the action completes the sprite’s texture remains set to the final texture in the array.
-	 - returns: A new action object.
-	 */
+	/// Returns an action that endlessly animates the texture of a sprite node.
+	///
+	/// ```swift
+	/// sprite.run(.infiniteAnimate("Run".textureAtlas.textures, timePerFrame: 1 / 12))
+	/// ```
+	///
+	/// - Parameters:
+	///   - textures: The textures to show one after another.
+	///   - timePerFrame: The time each texture is shown, in seconds.
+	///   - resize: Pass `true` to resize the sprite to the size of every texture.
+	///   - restore: Pass `true` to restore the original texture of the sprite when the action stops.
+	/// - Returns: An endless texture animation action.
 	static func infiniteAnimate(
 		_ textures: [SKTexture],
 		timePerFrame: TimeInterval = 1 / 60,
@@ -29,19 +28,15 @@ public extension SKAction {
 		).infinite
 	}
 	
-	/**
-	 Creates an action that infinite animates changes to a sprite’s texture, possibly resizing the sprite.
-	 - parameter textures: An array of textures to use when animating a spriteю
-	 - parameter timePerFrame: The amount of time that each texture is displayed.
-	 - parameter resize: If true, the sprite is resized to match each new texture.
-	 If false, the size of the sprite remains at a constant size
-	 - parameter restore:
-	 - If true when the action completes, the sprite’s texture is restored
-	 to the texture it had before the action completed
-	 (If the resize parameter is true, the sprite is resized to match the size of the original texture).
-	 - If false, when the action completes the sprite’s texture remains set to the final texture in the array.
-	 - returns: A new action object.
-	 */
+	/// Returns an action that animates the texture of a sprite node once.
+	///
+	/// - Parameters:
+	///   - textures: The textures to show one after another.
+	///   - timePerFrame: The time each texture is shown, in seconds.
+	///   - resize: Pass `true` to resize the sprite to the size of every texture.
+	///   - restore: Pass `true` to restore the original texture of the sprite when the action completes,
+	///     `false` to keep the last texture.
+	/// - Returns: A texture animation action.
 	static func animate(
 		_ textures: [SKTexture],
 		timePerFrame: TimeInterval = 1 / 60,
